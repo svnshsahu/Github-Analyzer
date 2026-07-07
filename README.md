@@ -1,18 +1,142 @@
-# React + Vite
+# 🤖 GitHub AI Analyzer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An AI-powered GitHub profile analyzer built with **React**, **Tailwind CSS**, the **GitHub REST API**, and **Google Gemini API**.
 
-Currently, two official plugins are available:
+Enter any GitHub username to instantly view the user's profile, repositories, and an AI-generated analysis of their development skills, project quality, and improvement suggestions.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+* 🔍 Search any public GitHub user
+* 👤 View GitHub profile information
+* 📂 Display up to 15 public repositories
+* 🤖 AI-powered GitHub analysis using Google Gemini
+* ⭐ Overall developer rating
+* 📈 Developer level assessment
+* 💪 Strongest technical skills
+* ✅ Strengths and weaknesses
+* 📚 Missing skills to learn
+* 🏆 Best repository recommendation
+* 🚀 Personalized improvement suggestions
+* 📄 Resume readiness evaluation
+* 💼 Interview readiness evaluation
+* 📝 AI-generated developer summary
+* 🎨 Modern responsive UI built with Tailwind CSS
 
-Note: This will impact Vite dev & build performances.
+---
 
-## Expanding the ESLint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* React
+* JavaScript (ES6+)
+* Tailwind CSS
+* GitHub REST API
+* Google Gemini API
+* Vite
+
+---
+
+## 📸 Screenshots
+
+Add screenshots of your application here.
+
+Example:
+
+* Home Page
+* GitHub Profile
+* Repository List
+* AI Analysis Dashboard
+
+---
+
+## 🚀 Installation
+
+Clone the repository
+
+```bash
+git clone <repository-url>
+```
+
+Move into the project
+
+```bash
+cd github-ai-analyzer
+```
+
+Install dependencies
+
+```bash
+npm install
+```
+
+Start the development server
+
+```bash
+npm run dev
+```
+
+---
+
+## 🔑 Environment Variables
+
+Create a `.env` file in the project root.
+
+```env
+VITE_GEMINI_KEY=YOUR_GEMINI_API_KEY
+```
+
+---
+
+## 🧠 How It Works
+
+1. User enters a GitHub username.
+2. The application fetches profile data using the GitHub API.
+3. Public repositories are retrieved.
+4. The profile and repository information are converted into a structured prompt.
+5. Google Gemini analyzes the GitHub profile.
+6. The AI returns a structured JSON response.
+7. The application displays an interactive AI analysis dashboard.
+
+---
+
+## 📁 Project Structure
+
+```text
+src/
+│
+├── components/
+│   ├── SearchBar.jsx
+│   ├── ProfileCard.jsx
+│   ├── RepoList.jsx
+│   ├── RepoCard.jsx
+│   └── AIAnalysis.jsx
+│
+├── services/
+│   └── geminiAPI.js
+│
+├── App.jsx
+└── main.jsx
+```
+
+---
+
+## 🌟 Future Improvements
+
+* Repository search and filtering
+* Repository sorting (Stars, Forks, Recent Activity)
+* GitHub contribution graph
+* Language usage charts
+* Repository statistics dashboard
+* Export AI report as PDF
+* Dark/Light theme switch
+* AI chat about repositories
+* AI comparison between two GitHub profiles
+* Authentication using Appwrite
+* Save previous analyses
+
+---
+
+## 📜 License
+
+This project is open source and available under the MIT License.
