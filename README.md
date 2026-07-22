@@ -133,7 +133,7 @@ src/
 * AI chat about repositories
 * AI comparison between two GitHub profiles
 * Authentication using Appwrite
-* Save previous analyses
+* Save previous analysis
 
 ---
 

@@ -4,67 +4,70 @@ const ai = new GoogleGenAI({
   apiKey: import.meta.env.VITE_GEMINI_KEY,
 });
 
-export async function analyzeGithubProfile(profile, repos) {
-  try {
-const prompt = `
-            You are an expert software engineer and technical recruiter.
+class GeminiService {
+  async analyzeGithubProfile(profile, repositories) {
+    try {
+      const prompt = `
+You are an expert technical recruiter and senior software engineer.
 
-            Analyze the following GitHub profile.
+Analyze the following GitHub profile.
 
-            Profile:
+GitHub Profile:
+${JSON.stringify(profile, null, 2)}
 
-            Name: ${profile.name}
-            Username: ${profile.login}
-            Bio: ${profile.bio || "No bio"}
-            Followers: ${profile.followers}
-            Following: ${profile.following}
-            Public Repositories: ${profile.public_repos}
+Repositories:
+${JSON.stringify(repositories, null, 2)}
 
-            Repositories:
+Return ONLY a raw JSON object.
 
-            ${repos.slice(0, 10).map(repo => `
-            Repository: ${repo.name}
-            Language: ${repo.language || "Unknown"}
-            Description: ${repo.description || "No description"}
-            Stars: ${repo.stargazers_count}
-            Forks: ${repo.forks_count}
-            `).join("\n")}
+Do not wrap the response in Markdown.
+Do not use triplet backticks
+Do NOT use **bold**, *, #, bullet symbols, or code blocks.
+Return plain text only.
+Do not add explanations.
+Do not add any text before or after the JSON.
+GIVE OVERALL RATING ONLY IN FORM OF OUT OF 10 LIKE , 3/10
 
-            Return ONLY valid JSON.
-            GIVE OVERALL RATING ALWAYS IN FORM OF ( OUT OF 10 ) .
-            Do not use Markdown.
-            Do not use **bold**, *italic*, bullet symbols like *, #, or backticks.
-            Every string value must contain plain text only.
+{
+  "overallRating": "",
+  "developerLevel": "",
+  "strongestSkills": [],
+  "strengths": [],
+  "weaknesses": [],
+  "missingSkills": [],
+  "bestRepository": "",
+  "resumeReadiness": "",
+  "interviewReadiness": "",
+  "suggestions": [],
+  "finalSummary": ""
+}
+`;
 
-            Use exactly this structure:
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: prompt,
+      });
 
-            {
-              "overallRating": "",
-              "developerLevel": "",
-              "strongestSkills": [],
-              "strengths": [],
-              "weaknesses": [],
-              "missingSkills": [],
-              "bestRepository": {
-                "name": "",
-                "reason": ""
-              },
-              "suggestions": [],
-              "resumeReadiness": "",
-              "interviewReadiness": "",
-              "finalSummary": ""
-            }
-            `;
+      let text = response.text;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-    });
-    const analysis = JSON.parse(response.text);
-    return analysis;
-  } catch (error) {
-    console.error(error);
-    return null;
+      text = text.replace(/```json/g, "");
+      text = text.replace(/```/g, "");
+      text = text.trim();
+
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        console.error("Invalid JSON returned by Gemini:");
+        console.log(text);
+        throw error;
+      }
+    } catch (error) {
+      console.error("Gemini Error:", error);
+      throw error;
+    }
   }
 }
 
+const geminiService = new GeminiService();
+
+export default geminiService;

@@ -1,27 +1,36 @@
-function SearchBar({ username, setUsername, fetchProfile }) {
+import { useState } from "react";
+
+function SearchBar({ onSearch }) {
+    const [username, setUsername] = useState("");
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+
+        if (!username.trim()) return;
+
+        onSearch(username);
+    };
+
     return (
-        <div className="flex flex-col items-center justify-center py-16 px-4">
-            <h1 className="max-w-3xl text-center text-4xl font-bold text-white leading-tight">
-                Enter your GitHub username to view profile information and repositories
-            </h1>
+        <form
+            onSubmit={handleSubmit}
+            className="max-w-3xl mx-auto mt-8 flex gap-4"
+        >
+            <input
+                type="text"
+                placeholder="Enter the GitHub username to analyze"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="flex-1 border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+            />
 
-            <div className="mt-10 flex w-full max-w-xl gap-4">
-                <input
-                    type="text"
-                    placeholder="Enter GitHub username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="flex-1 rounded-lg border border-gray-300 bg-[#1e293b] px-4 py-3 text-lg text-white outline-none transition-all duration-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-300 placeholder-gray-400"
-                />
-
-                <button
-                    onClick={fetchProfile}
-                    className="rounded-lg bg-indigo-600 px-6 py-3 text-lg font-semibold text-white transition-all duration-200 hover:bg-indigo-700 active:scale-95"
-                >
-                    Search
-                </button>
-            </div>
-        </div>
+            <button
+                type="submit"
+                className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"
+            >
+                Search
+            </button>
+        </form>
     );
 }
 

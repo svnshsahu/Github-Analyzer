@@ -1,96 +1,114 @@
-import { useState } from 'react'
-import SearchBar from './components/SearchBar'
-import ProfileCard from './components/ProfileCard'
-import RepoList from './components/RepoList'
-// import { testGemini } from './services/geminiAPI'
-import './App.css'
-import AIAnalysis from './components/AIAnalysis'
-import { analyzeGithubProfile } from './services/geminiAPI'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+
+import authService from "./appwrite/auth";
+import useAuth from "./context/useAuth";
+import ProtectedRoute from "./components/ProtectedRoute";
+import PublicRoute from "./components/PublicRoute";
+
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import Dashboard from "./pages/Dashboard";
+import History from "./pages/History";
+import AnalysisDetails from "./pages/AnalysisDetails";
 
 function App() {
-  const[username , setUsername] = useState("")
-  const[profile , setProfile] = useState(null)
-  // const[repoURL , setRepoURL] = useState(null)
-  const[repos , setRepos] = useState([])
-  const [loading, setLoading] = useState(false);
-  const [analysis , setAnalysis] = useState("");
+    const {
+    setUser,
+    setIsAuthenticated,
+    setLoading,
+} = useAuth();
+
+useEffect(() => {
+
+    const checkAuth = async () => {
+
+        try {
+
+            const currentUser = await authService.getCurrentUser();
+
+            if (currentUser) {
+
+                setUser(currentUser);
+                setIsAuthenticated(true);
+
+            } else {
+
+                setUser(null);
+                setIsAuthenticated(false);
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            setUser(null);
+            setIsAuthenticated(false);
+
+        } finally {
+
+            setLoading(false);
+
+        }
+
+    };
+
+    checkAuth();
+
+}, [setUser, setIsAuthenticated, setLoading]);
+
+    return (
+        <BrowserRouter>
 
 
-  function fetchProfile() {
-  if (username.trim() === "") return;
-  setLoading(true);
-  fetch(`https://api.github.com/users/${username}`)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("User not found");
-      }
-      return response.json();
-    })
-    .then((data) => {
-      setProfile(data);
-      fetchRepos(data);
-    })
-    .catch((error) => {
-      console.log(error);
-      setLoading(false);
-    });
+            <Routes>
+                <Route
+                    path="/"
+                    element={
+                        <ProtectedRoute>
+                            <Dashboard />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/login"
+                    element={
+                        <PublicRoute>
+                            <Login />
+                        </PublicRoute>
+                    }
+                />
+
+                <Route
+                    path="/signup"
+                    element={
+                        <PublicRoute>
+                            <Signup />
+                        </PublicRoute>
+                    }
+                />
+                <Route
+                    path="/history"
+                    element={
+                        <ProtectedRoute>
+                            <History />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/history/:id"
+                    element={
+                        <ProtectedRoute>
+                            <AnalysisDetails />
+                        </ProtectedRoute>
+                    }
+                />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
-function fetchRepos(profileData) {
-  fetch(profileData.repos_url)
-  .then((response) => {
-      if (!response.ok) {
-        throw new Error("Repositories not found");
-      }
-
-      return response.json();
-    })
-    .then((data) => {
-      setRepos(data);
-      analyzeGithubProfile(profileData, data)
-        .then((analysis) => {
-          setAnalysis(analysis);
-          setLoading(false);
-        })
-        .catch((error) => {
-          console.log(error);
-          setLoading(false);
-        });
-    })
-    .catch((error) => {
-      console.log(error);
-      setLoading(false);
-    });
-}
-
-return (
-  <div className="min-h-screen bg-linear-to-br from-[#013e37] via-[#02584d] to-[#012b25]">
-    <h1 className="bg-[#ffefb3] py-6 text-center text-6xl md:text-7xl font-extrabold tracking-wide text-[#013e37] shadow-lg">
-      GitHub Analyzer
-    </h1>
- 
-{loading && (
-  <div className="fixed inset-0 flex items-center justify-center bg-black/30 z-50">
-    <div className="h-14 w-14 animate-spin rounded-full border-4 border-yellow-300 border-t-transparent"></div>
-  </div>
-)}
-    <div className="mx-auto max-w-7xl px-6 py-10">
-      <SearchBar
-        username={username}
-        setUsername={setUsername}
-        fetchProfile={fetchProfile}
-      />
-
-      <ProfileCard
-        profile={profile}
-      />
-
-      <RepoList repos={repos} />
-      {/* <button onClick={testGemini}>Hello</button> */}
-      <AIAnalysis analysis={analysis}/>
-    </div>
-  </div>
-)
-}
-
-export default App
+export default App;
